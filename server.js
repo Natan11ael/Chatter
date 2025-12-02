@@ -26,6 +26,6 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, '172.26.224.1', () => {
-    console.log(`Servidor rodando na porta http://172.26.224.1:${PORT}`);
+server.listen(PORT, () => {
+    console.log(`Servidor rodando na porta http://localhost:${PORT}`);
 });
