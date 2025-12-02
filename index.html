@@ -11,8 +11,10 @@
     </form>
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        const PORT = process.env.PORT || 3000;
-        const socket = io('http://localhost:'+PORT);
+        // Remova a linha "const PORT = ..."
+        // Conecte-se automaticamente ao host que serviu esta página
+        const socket = io(); 
+        
         const form = document.getElementById('form');
         const input = document.getElementById('input');
         const messages = document.getElementById('messages');
