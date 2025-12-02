@@ -1,37 +1,159 @@
 <!-- index.html -->
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
-    <title>Chat</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat com Salas Dinâmicas</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; }
+        #app-container { display: flex; height: 100vh; }
+        #sidebar { width: 250px; background: #f4f4f4; padding: 10px; overflow-y: auto; }
+        #main-area { flex-grow: 1; padding: 10px; display: flex; flex-direction: column; }
+        #messages { list-style-type: none; margin: 0; padding: 0; flex-grow: 1; overflow-y: auto; }
+        #messages li { padding: 5px 10px; }
+        #messages li:nth-child(odd) { background: #eee; }
+        #form { display: flex; }
+        #input { flex-grow: 1; padding: 10px; }
+        #form button { padding: 10px; }
+        .hidden { display: none !important; }
+    </style>
 </head>
 <body>
-    <ul id="messages"></ul>
-    <form id="form" action="">
-        <input id="input" autocomplete="off" /><button>Enviar</button>
-    </form>
+    <div id="app-container">
+        <!-- Barra Lateral para Listar Salas -->
+        <div id="sidebar">
+            <h3>Salas Disponíveis</h3>
+            <ul id="rooms-list">
+                <!-- Salas serão inseridas aqui via JavaScript -->
+            </ul>
+            <hr>
+            <h4>Criar Nova Sala</h4>
+            <input type="text" id="new-room-name" placeholder="Nome da sala"/>
+            <button onclick="createRoom()">Criar</button>
+        </div>
+
+        <!-- Área Principal do Chat -->
+        <div id="main-area">
+            <h2 id="room-title">Bem-vindo! Selecione ou crie uma sala.</h2>
+            
+            <!-- Apenas o formulário de chat será visível quando estiver em uma sala -->
+            <ul id="messages"></ul>
+            
+            <form id="form" class="hidden" action="">
+                <input id="input" autocomplete="off" placeholder="Digite uma mensagem..." />
+                <button>Enviar</button>
+            </form>
+        </div>
+    </div>
+
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        // Remova a linha "const PORT = ..."
-        // Conecte-se automaticamente ao host que serviu esta página
         const socket = io(); 
         
+        // Elementos do DOM
         const form = document.getElementById('form');
         const input = document.getElementById('input');
         const messages = document.getElementById('messages');
+        const roomsListUI = document.getElementById('rooms-list');
+        const roomTitle = document.getElementById('room-title');
+        const mainForm = document.getElementById('form');
+
+        let currentRoom = null; // Variável de estado para rastrear a sala atual
+
+        // --- Funções de UI ---
+
+        function addMessage(msg) {
+            const item = document.createElement('li');
+            item.textContent = msg;
+            messages.appendChild(item);
+            // Scroll automático para a última mensagem
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function createRoom() {
+            const roomNameInput = document.getElementById('new-room-name');
+            const roomName = roomNameInput.value.trim();
+            if (roomName) {
+                socket.emit('make_room', roomName);
+                roomNameInput.value = '';
+            }
+        }
+
+        function joinRoom(roomName) {
+            if (currentRoom) {
+                // Sair da sala atual antes de entrar em uma nova
+                socket.emit('leave_room', currentRoom);
+            }
+            socket.emit('join_room', roomName);
+        }
+
+        // --- Event Listeners Locais ---
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (input.value) {
-                socket.emit('chat message', input.value);
+            if (input.value && currentRoom) {
+                // Emitir o objeto de dados { roomName, message } conforme o back-end espera
+                socket.emit('chat_message', {
+                    roomName: currentRoom,
+                    message: input.value
+                });
                 input.value = '';
             }
         });
 
-        socket.on('chat message', (msg) => {
-            const item = document.createElement('li');
-            item.textContent = msg;
-            messages.appendChild(item);
+        // --- Event Handlers do Socket.IO (Conexão com o Back-end) ---
+
+        socket.on('connect', () => {
+            addMessage('[Sistema] Conectado ao servidor.');
         });
+        
+        // Escuta por mensagens gerais (incluindo as de sistema enviadas via io.to())
+        socket.on('chat_message', (msg) => {
+            addMessage(msg);
+        });
+
+        socket.on('update_room_list', (rooms) => {
+            roomsListUI.innerHTML = ''; // Limpa a lista existente
+            rooms.forEach(room => {
+                const li = document.createElement('li');
+                // Adiciona um link clicável para entrar na sala
+                li.innerHTML = `<a href="#" onclick="joinRoom('${room}')">${room}</a>`;
+                roomsListUI.appendChild(li);
+            });
+        });
+
+        socket.on('room_created', (roomName) => {
+            addMessage(`[Sistema] Sala ${roomName} criada com sucesso.`);
+            joinRoom(roomName); // Entra automaticamente na sala que acabou de criar
+        });
+
+        socket.on('room_joined', (roomName) => {
+            currentRoom = roomName;
+            roomTitle.textContent = `Sala Atual: ${roomName}`;
+            mainForm.classList.remove('hidden'); // Mostra o formulário de chat
+            messages.innerHTML = ''; // Limpa mensagens antigas
+            addMessage(`[Sistema] Você entrou na ${roomName}.`);
+        });
+        
+        socket.on('room_left', (roomName) => {
+            addMessage(`[Sistema] Você saiu da ${roomName}.`);
+            // Se a sala que saímos era a atual, resetamos o estado
+            if (currentRoom === roomName) {
+                currentRoom = null;
+                roomTitle.textContent = 'Bem-vindo! Selecione ou crie uma sala.';
+                mainForm.classList.add('hidden'); // Esconde o formulário de chat
+            }
+        });
+
+        socket.on('room_error', (msg) => {
+            addMessage(`[ERRO] ${msg}`);
+        });
+        
+        socket.on('chat_error', (msg) => {
+            addMessage(`[ERRO DE CHAT] ${msg}`);
+        });
+
     </script>
 </body>
 </html>
