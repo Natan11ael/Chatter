@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Configurations */
+
+@theme inline {
+  /* Vinculando as cores do sistema das variáveis */
+  --color-background: var(--base-color);
+  --text-color: var(--text-color);
+  --accent-color: --accent-color;
+
+  /* Vinculando as fontes do Next.js configuradas no layout.tsx */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  /* Cores (Light Mode) */
+  --base-color: hsl(0, 0%, 95%);
+  --text-color: hsl(0, 0%, 6%);
+  --accent-color: hsl(210, 100%, 50%);
+  color-scheme: light dark;
+
+  /* Melhora a legibilidade sem travar fontes específicas aqui */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Cores (Dark Mode) */
+    --base-color: hsl(0, 0%, 6%);
+    --text-color: hsl(0, 0%, 95%);
+  }
+}
+
+* {
+  /* Configuração Parão */
+  border-color: var(--text-color);
+  box-sizing: border-box;
+  list-style: none;
+  text-decoration: none;
+
+  /* Scrollbar moderno */
+  scrollbar-width: thin;
+  scrollbar-color: hsl(from var(--text-color) h s l / 0.2) var(--base-color);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[data-scroll-behavior="smooth"] {
+  scroll-behavior: auto; 
+}
+
+body {
+  background: var(--base-color);
+  color: var(--text-color);
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+@layer components {
+  .input {
+    @apply w-full px-4 py-3 rounded-xl placeholder:text-zinc-400;
+    background-color: color-mix(in srgb, var(--base-color) 8%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 6px 18px rgba(2,6,23,0.25);
+    color: var(--text-color);
+    transition: box-shadow .2s ease, border-color .2s ease, transform .12s ease;
+  }
+
+  .input::placeholder {
+    color: #9CA3AF; /* placeholder-zinc-400 */
+  }
+}
