@@ -1,0 +1,13 @@
+{
+  "fundo": { "nome": "Noite", "hex": "#090e1b", "uso": "Fundo do aplicativo (BG)" },
+  "painel": { "nome": "Painel", "hex": "#0e1525", "uso": "Painéis e janelas (BG_PANEL)" },
+  "cartao": { "nome": "Cartão", "hex": "#131c2e", "uso": "Cartões e mensagens (BG_CARD)" },
+  "toque": { "nome": "Toque", "hex": "#1b283d", "uso": "Item sob o ponteiro (BG_HOVER)" },
+  "divisoria": { "nome": "Divisória", "hex": "#232f43", "uso": "Linhas entre áreas (DIVIDER)" },
+  "ciano": { "nome": "Ciano", "hex": "#41cde1", "uso": "Destaque principal e links (CYAN)" },
+  "azul": { "nome": "Azul", "hex": "#3782e1", "uso": "Cor de apoio (BLUE)" },
+  "roxo": { "nome": "Roxo", "hex": "#7d64dc", "uso": "Cor de apoio (PURPLE)" },
+  "magenta": { "nome": "Magenta", "hex": "#be64d2", "uso": "Cor de apoio (MAGENTA)" },
+  "texto": { "nome": "Texto", "hex": "#ebf1fa", "uso": "Texto principal (TEXT)" },
+  "apagado": { "nome": "Texto apagado", "hex": "#8b99b1", "uso": "Texto secundário (MUTED)" }
+}
